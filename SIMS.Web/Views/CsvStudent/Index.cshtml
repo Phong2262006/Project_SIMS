@@ -1,0 +1,72 @@
+@model SIMS.Web.Models.CsvStudentIndexViewModel
+@{
+    ViewData["Title"] = "CSV Student Data";
+}
+
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mt-4 mb-4">
+        <h1 class="text-primary"><i class="bi bi-file-earmark-spreadsheet"></i> @ViewData["Title"]</h1>
+        <div>
+            <a asp-action="Add" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add Student</a>
+            <a asp-action="Export" class="btn btn-success"><i class="bi bi-download"></i> Export CSV</a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><small class="text-muted">Total Records</small><h3>@Model.TotalRecords.ToString("N0")</h3></div></div></div>
+        <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><small class="text-muted">Load/Search Time</small><h3>@Model.ProcessingMilliseconds ms</h3></div></div></div>
+        <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><small class="text-muted">Page Size</small><h3>@Model.PageSize rows</h3></div></div></div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-2 align-items-end">
+                <div class="col-md-8"><label class="form-label">Student ID</label><input class="form-control" name="studentId" value="@Model.SearchStudentId" placeholder="Example: SV00001" /></div>
+                <div class="col-md-4"><button class="btn btn-primary w-100" type="submit"><i class="bi bi-search"></i> Search (O(1))</button></div>
+            </form>
+            @if (!string.IsNullOrWhiteSpace(Model.SearchStudentId))
+            {
+                if (Model.SearchResult != null)
+                {
+                    <div class="alert alert-info mt-3 mb-0"><strong>Found:</strong> @Model.SearchResult.StudentId — @Model.SearchResult.FullName — @Model.SearchResult.Major — GPA @Model.SearchResult.GPA.ToString("0.00")</div>
+                }
+                else
+                {
+                    <div class="alert alert-warning mt-3 mb-0">No student found with ID "@Model.SearchStudentId".</div>
+                }
+            }
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light"><tr><th>Student ID</th><th>Full Name</th><th>Email</th><th>Major</th><th>GPA</th></tr></thead>
+                <tbody>
+                @foreach (var student in Model.Students)
+                {
+                    <tr><td><span class="badge bg-secondary">@student.StudentId</span></td><td>@student.FullName</td><td>@student.Email</td><td>@student.Major</td><td>@student.GPA.ToString("0.00")</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        @if (Model.TotalPages > 1)
+        {
+            <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+                <span>Page @Model.PageNumber of @Model.TotalPages</span>
+                <nav><ul class="pagination mb-0">
+                    <li class="page-item @(Model.PageNumber == 1 ? "disabled" : null)"><a class="page-link" asp-route-page="@(Model.PageNumber - 1)" asp-route-studentId="@Model.SearchStudentId">Previous</a></li>
+                    <li class="page-item @(Model.PageNumber == Model.TotalPages ? "disabled" : null)"><a class="page-link" asp-route-page="@(Model.PageNumber + 1)" asp-route-studentId="@Model.SearchStudentId">Next</a></li>
+                </ul></nav>
+            </div>
+        }
+    </div>
+</div>

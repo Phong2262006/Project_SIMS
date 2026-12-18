@@ -1,0 +1,43 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Run SIMS tests",
+			"type": "shell",
+			"command": "dotnet",
+			"args": [
+				"test",
+				"SIMS.Tests/SIMS.Tests.csproj",
+				"--no-restore"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Validate SIMS test suite",
+			"type": "shell",
+			"command": "dotnet",
+			"args": [
+				"test",
+				"SIMS.Tests/SIMS.Tests.csproj"
+			],
+			"isBackground": false,
+			"problemMatcher": [
+				"$msCompile"
+			]
+		},
+		{
+			"label": "Validate SIMS test suite",
+			"type": "shell",
+			"command": "dotnet",
+			"args": [
+				"test",
+				"SIMS.Tests/SIMS.Tests.csproj"
+			],
+			"isBackground": false,
+			"problemMatcher": [
+				"$msCompile"
+			]
+		}
+	]
+}

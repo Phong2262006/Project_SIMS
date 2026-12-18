@@ -1,0 +1,88 @@
+@model SIMS.Application.DTOs.CourseAssignmentPageDto
+
+@{
+    ViewData["Title"] = "Assign Student to Course";
+}
+
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mt-4 mb-4">
+        <h1 class="text-primary"><i class="bi bi-person-plus-fill"></i> @ViewData["Title"]</h1>
+        <a asp-action="Index" class="btn btn-outline-secondary">Back to Courses</a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success" role="alert">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger" role="alert">@TempData["ErrorMessage"]</div>
+    }
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white"><h2 class="h5 mb-0">Course Assignment</h2></div>
+        <div class="card-body">
+            <form asp-action="AssignStudent" method="post">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-5">
+                        <label asp-for="StudentId" class="form-label">Student</label>
+                        <select asp-for="StudentId" class="form-select" required>
+                            <option value="">Select a student</option>
+                            @foreach (var student in Model.Students)
+                            {
+                                <option value="@student.Id">@student.Label</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <label asp-for="CourseId" class="form-label">Course</label>
+                        <select asp-for="CourseId" class="form-select" required>
+                            <option value="">Select a course</option>
+                            @foreach (var course in Model.Courses)
+                            {
+                                <option value="@course.Id">@course.Label</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <button type="submit" class="btn btn-primary">Assign Course</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white"><h2 class="h5 mb-0">Current Course Enrollments</h2></div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Student</th>
+                            <th>Course</th>
+                            <th>Academic Programme</th>
+                            <th>Semester</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Enrollments.Any())
+                        {
+                            <tr><td colspan="4" class="text-center text-muted">No course enrollments are available.</td></tr>
+                        }
+                        @foreach (var enrollment in Model.Enrollments)
+                        {
+                            <tr>
+                                <td>@enrollment.StudentId - @enrollment.StudentName</td>
+                                <td>@enrollment.CourseCode - @enrollment.CourseTitle</td>
+                                <td>@enrollment.DepartmentName</td>
+                                <td>@enrollment.SemesterName</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

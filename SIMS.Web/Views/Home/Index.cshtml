@@ -1,0 +1,201 @@
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<style>
+    .stat-card {
+        border: none;
+        border-radius: 16px;
+        transition: transform 0.22s ease, box-shadow 0.22s ease;
+        overflow: hidden;
+    }
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 14px 28px rgba(15, 23, 42, 0.14) !important;
+    }
+    .stat-icon-box {
+        width: 54px;
+        height: 54px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.18);
+    }
+    .card-teal {
+        background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+    }
+    .card-indigo {
+        background: linear-gradient(135deg, #3730a3 0%, #4f46e5 100%);
+    }
+    .card-amber {
+        background: linear-gradient(135deg, #b45309 0%, #d97706 100%);
+    }
+</style>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-3 border-bottom">
+    <div>
+        <h2 class="fw-bold text-dark mb-1">Academic Overview</h2>
+        <p class="text-muted mb-0 small">Student Information Management System (SIMS) — Real-time metrics &amp; records</p>
+    </div>
+    <div class="mt-2 mt-md-0">
+        <a href="/CsvStudent" class="btn btn-primary btn-sm rounded-pill px-3 py-2 fw-semibold shadow-sm">
+            <i class="bi bi-file-earmark-spreadsheet me-1"></i> Open CSV Large Dataset
+        </a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Total Students -->
+    <div class="col-md-4">
+        <div class="card stat-card card-teal text-white shadow-sm h-100">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-uppercase fw-semibold small mb-1 opacity-75">Total Students</p>
+                        <h2 class="mb-0 display-5 fw-bold">@(ViewBag.TotalStudents ?? 0)</h2>
+                    </div>
+                    <div class="stat-icon-box">
+                        <i class="fas fa-user-graduate fa-lg text-white"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer px-4 py-3 border-0 bg-black bg-opacity-10 d-flex align-items-center justify-content-between">
+                <a class="text-white small fw-semibold text-decoration-none stretched-link" href="/Students">
+                    Manage Students
+                </a>
+                <i class="fas fa-arrow-right small text-white"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Total Courses -->
+    <div class="col-md-4">
+        <div class="card stat-card card-indigo text-white shadow-sm h-100">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-uppercase fw-semibold small mb-1 opacity-75">Total Courses</p>
+                        <h2 class="mb-0 display-5 fw-bold">@(ViewBag.TotalCourses ?? 0)</h2>
+                    </div>
+                    <div class="stat-icon-box">
+                        <i class="fas fa-book-open fa-lg text-white"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer px-4 py-3 border-0 bg-black bg-opacity-10 d-flex align-items-center justify-content-between">
+                <a class="text-white small fw-semibold text-decoration-none stretched-link" href="/Courses">
+                    Manage Courses
+                </a>
+                <i class="fas fa-arrow-right small text-white"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Total Faculties (Fixed 404 link -> /Faculty) -->
+    <div class="col-md-4">
+        <div class="card stat-card card-amber text-white shadow-sm h-100">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-uppercase fw-semibold small mb-1 opacity-75">Total Faculties</p>
+                        <h2 class="mb-0 display-5 fw-bold">@(ViewBag.TotalFaculties ?? 0)</h2>
+                    </div>
+                    <div class="stat-icon-box">
+                        <i class="fas fa-chalkboard-teacher fa-lg text-white"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer px-4 py-3 border-0 bg-black bg-opacity-10 d-flex align-items-center justify-content-between">
+                <a class="text-white small fw-semibold text-decoration-none stretched-link" href="/Faculty">
+                    Assigned Courses &amp; Grades
+                </a>
+                <i class="fas fa-arrow-right small text-white"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header bg-white pt-4 px-4 pb-0 border-0">
+                <h5 class="card-title fw-bold text-dark mb-0">Students by Department</h5>
+                <p class="text-muted small mb-0">Distribution across academic programs</p>
+            </div>
+            <div class="card-body d-flex align-items-center justify-content-center p-4" style="min-height: 290px;">
+                <canvas id="departmentChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header bg-white pt-4 px-4 pb-3 border-0 d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="card-title fw-bold text-dark mb-0">Recent Enrollments</h5>
+                    <p class="text-muted small mb-0">Latest course registration activity</p>
+                </div>
+                <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill">Active Term</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Student</th>
+                                <th>Course</th>
+                                <th>Date</th>
+                                <th class="pe-4">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-5">
+                                    <i class="bi bi-inbox fs-2 mb-2 d-block opacity-25"></i>
+                                    No recent enrollments found.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var ctx = document.getElementById('departmentChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Software Engineering', 'Artificial Intelligence', 'Information Assurance'],
+                datasets: [{
+                    data:,
+                    backgroundColor: ['#0f766e', '#4f46e5', '#d97706'],
+                    borderWidth: 2,
+                    borderColor: '#ffffff',
+                    hoverOffset: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '70%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 18,
+                            usePointStyle: true,
+                            font: { size: 12, family: 'Outfit' }
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+}

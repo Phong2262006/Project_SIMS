@@ -1,0 +1,115 @@
+:root {
+    --primary: #0f766e;          /* Deep Emerald Teal */
+    --primary-hover: #0d9488;
+    --primary-soft: rgba(15, 118, 110, 0.12);
+    --sidebar-bg: #0f172a;       /* Midnight Slate Dark */
+    --sidebar-hover: #1e293b;
+    --app-bg: #f1f5f9;           /* Cool Soft Gray */
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+}
+
+body {
+    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--app-bg);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Top Glassmorphism Navbar */
+.glass-panel {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+}
+
+.navbar-brand {
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--sidebar-bg) !important;
+    font-size: 1.35rem;
+}
+
+/* Sleek Dark Sidebar */
+.sidebar {
+    background-color: var(--sidebar-bg);
+    min-height: calc(100vh - 73px);
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.sb-sidenav-menu-heading {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: #94a3b8;
+    padding: 1.25rem 0.85rem 0.5rem;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0.72rem 1rem;
+    margin-bottom: 0.3rem;
+    border-radius: 12px;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+}
+
+.sidebar-link i {
+    font-size: 1.1rem;
+    opacity: 0.85;
+}
+
+.sidebar-link:hover {
+    background-color: var(--sidebar-hover);
+    color: #ffffff;
+    transform: translateX(3px);
+}
+
+.sidebar-link.active {
+    background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(13, 148, 136, 0.35);
+}
+
+/* Main Content Area */
+.main-content.bg-app {
+    background-color: var(--app-bg);
+    padding: 2rem;
+}
+
+/* Modern Cards & Tables */
+.card {
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+}
+
+.table thead th {
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.78rem;
+    letter-spacing: 0.5px;
+    color: #475569;
+    background-color: #f8fafc;
+}
+
+.btn-primary {
+    background-color: var(--primary);
+    border-color: var(--primary);
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-hover);
+    border-color: var(--primary-hover);
+}

@@ -1,0 +1,22 @@
+@model SIMS.Web.Models.AddCsvStudentViewModel
+@{
+    ViewData["Title"] = "Add CSV Student";
+}
+
+<div class="container-fluid px-4">
+    <div class="mt-4 mb-4"><h1 class="text-primary"><i class="bi bi-person-plus"></i> @ViewData["Title"]</h1></div>
+    <div class="card border-0 shadow-sm"><div class="card-body">
+        <form asp-action="Add" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="mb-3"><label asp-for="StudentId" class="form-label"></label><input asp-for="StudentId" class="form-control" /><span asp-validation-for="StudentId" class="text-danger"></span></div>
+            <div class="mb-3"><label asp-for="FullName" class="form-label"></label><input asp-for="FullName" class="form-control" /><span asp-validation-for="FullName" class="text-danger"></span></div>
+            <div class="mb-3"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" /><span asp-validation-for="Email" class="text-danger"></span></div>
+            <div class="mb-3"><label asp-for="Major" class="form-label"></label><input asp-for="Major" class="form-control" /><span asp-validation-for="Major" class="text-danger"></span></div>
+            <div class="mb-3"><label asp-for="GPA" class="form-label"></label><input asp-for="GPA" class="form-control" type="number" min="0" max="4" step="0.01" /><span asp-validation-for="GPA" class="text-danger"></span></div>
+            <button type="submit" class="btn btn-primary">Save Student</button>
+            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div></div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
