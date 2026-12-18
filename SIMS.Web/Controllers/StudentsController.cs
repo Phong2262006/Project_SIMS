@@ -23,12 +23,9 @@ public class StudentsController : Controller
     public async Task<IActionResult> Index()
     {
         var students = await _studentService.GetAllStudentsAsync();
-        // Since Generic Repo doesn't include AppUser, let's map the names here for UI
-        foreach(var student in students)
+        foreach (var student in students)
         {
-            // Note: In a real enterprise app, we'd use a raw SQL query or custom repo method with Include to avoid N+1 queries.
-            // But this works for our small demo.
-            var appUser = _userManager.Users.FirstOrDefault(u => u.Email == student.StudentId + "@sims.com");
+            var appUser = await GetStudentUserAsync(student);
             if (appUser != null)
             {
                 student.FirstName = appUser.FirstName;
@@ -49,10 +46,35 @@ public class StudentsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(CreateStudentDto model)
     {
+        model.StudentId = model.StudentId?.Trim() ?? "";
+        model.FirstName = model.FirstName?.Trim() ?? "";
+        model.LastName = model.LastName?.Trim() ?? "";
+
+        var students = await _studentService.GetAllStudentsAsync();
+        if (students.Any(s => s.StudentId.Equals(model.StudentId, StringComparison.OrdinalIgnoreCase)))
+        {
+            ModelState.AddModelError(nameof(model.StudentId), "A student with this Student ID already exists.");
+        }
+
+        var departments = await _studentService.GetDepartmentsAsync();
+        if (model.DepartmentId == Guid.Empty || !departments.Any(d => d.Id == model.DepartmentId))
+        {
+            ModelState.AddModelError(nameof(model.DepartmentId), "Please select a valid department.");
+        }
+
+        if (model.DateOfBirth == default)
+        {
+            ModelState.AddModelError(nameof(model.DateOfBirth), "Date of birth is required.");
+        }
+        else if (model.DateOfBirth > DateTime.Today)
+        {
+            ModelState.AddModelError(nameof(model.DateOfBirth), "Date of birth cannot be in the future.");
+        }
+
         if (ModelState.IsValid)
         {
             // 1. Create Identity User
-            var email = $"{model.StudentId.ToLower()}@sims.com";
+            var email = $"{model.StudentId.ToLowerInvariant()}@sims.com";
             var newUser = new AppUser
             {
                 UserName = email,
@@ -62,22 +84,34 @@ public class StudentsController : Controller
                 LastName = model.LastName
             };
 
-            var result = await _userManager.CreateAsync(newUser, $"{model.StudentId}@123");
+            var result = await _userManager.CreateAsync(newUser, $"Sims@{model.StudentId}1");
             if (result.Succeeded)
             {
-                await _userManager.AddToRoleAsync(newUser, "Student");
+                var roleResult = await _userManager.AddToRoleAsync(newUser, "Student");
+                if (roleResult.Succeeded)
+                {
+                    model.UserId = newUser.Id;
+                    if (await _studentService.CreateStudentAsync(model))
+                    {
+                        TempData["SuccessMessage"] = "Student created successfully!";
+                        return RedirectToAction(nameof(Index));
+                    }
 
-                // 2. Create Student Entity
-                model.UserId = newUser.Id;
-                await _studentService.CreateStudentAsync(model);
+                    ModelState.AddModelError("", "The student record could not be saved.");
+                }
 
-                TempData["SuccessMessage"] = "Student created successfully!";
-                return RedirectToAction(nameof(Index));
+                var cleanupResult = await _userManager.DeleteAsync(newUser);
+                foreach (var error in roleResult.Errors.Concat(cleanupResult.Errors))
+                {
+                    ModelState.AddModelError("", error.Description);
+                }
             }
-            
-            foreach(var error in result.Errors)
+            else
             {
-                ModelState.AddModelError("", error.Description);
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError("", error.Description);
+                }
             }
         }
         
@@ -91,7 +125,7 @@ public class StudentsController : Controller
         if (student == null) return NotFound();
 
         // Get AppUser for name
-        var appUser = _userManager.Users.FirstOrDefault(u => u.Email == student.StudentId + "@sims.com");
+        var appUser = await GetStudentUserAsync(student);
         
         var model = new UpdateStudentDto
         {
@@ -121,7 +155,7 @@ public class StudentsController : Controller
             var student = await _studentService.GetStudentByIdAsync(id);
             if (student != null)
             {
-                var appUser = _userManager.Users.FirstOrDefault(u => u.Email == student.StudentId + "@sims.com");
+                var appUser = await GetStudentUserAsync(student);
                 if (appUser != null)
                 {
                     appUser.FirstName = model.FirstName;
@@ -146,7 +180,7 @@ public class StudentsController : Controller
         if (student != null)
         {
             // Delete Identity user
-            var appUser = _userManager.Users.FirstOrDefault(u => u.Email == student.StudentId + "@sims.com");
+            var appUser = await GetStudentUserAsync(student);
             if (appUser != null)
             {
                 await _userManager.DeleteAsync(appUser);
@@ -157,5 +191,18 @@ public class StudentsController : Controller
             TempData["SuccessMessage"] = "Student deleted successfully!";
         }
         return RedirectToAction(nameof(Index));
+    }
+
+    private async Task<AppUser?> GetStudentUserAsync(StudentDto student)
+    {
+        if (!string.IsNullOrWhiteSpace(student.UserId))
+        {
+            var user = await _userManager.FindByIdAsync(student.UserId);
+            if (user != null) return user;
+        }
+
+        var email = $"{student.StudentId.Trim().ToLowerInvariant()}@sims.com";
+        return await _userManager.FindByEmailAsync(email)
+            ?? await _userManager.FindByNameAsync(email);
     }
 }

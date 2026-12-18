@@ -22,6 +22,7 @@ public class StudentService : IStudentService
         return students.Select(s => new StudentDto
         {
             Id = s.Id,
+            UserId = s.UserId,
             StudentId = s.StudentId,
             DateOfBirth = s.DateOfBirth,
             Address = s.Address,
@@ -38,6 +39,7 @@ public class StudentService : IStudentService
         return new StudentDto
         {
             Id = student.Id,
+            UserId = student.UserId,
             StudentId = student.StudentId,
             DateOfBirth = student.DateOfBirth,
             Address = student.Address,

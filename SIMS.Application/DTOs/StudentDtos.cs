@@ -5,6 +5,7 @@ namespace SIMS.Application.DTOs;
 public class StudentDto
 {
     public Guid Id { get; set; }
+    public string UserId { get; set; } = string.Empty;
     [Display(Name = "Student ID")]
     public string StudentId { get; set; } = string.Empty;
     [Display(Name = "First Name")]
@@ -33,11 +34,10 @@ public class CreateStudentDto
     [Required(ErrorMessage = "Last name is required.")]
     [Display(Name = "Last Name")]
     public string LastName { get; set; } = string.Empty;
-    [Required(ErrorMessage = "Email is required."), EmailAddress(ErrorMessage = "Enter a valid email address.")]
-    [Display(Name = "Email")]
-    public string Email { get; set; } = string.Empty;
+    [Required(ErrorMessage = "Date of birth is required.")]
     public DateTime DateOfBirth { get; set; }
     public string Address { get; set; } = string.Empty;
+    [Required(ErrorMessage = "Department is required.")]
     public Guid DepartmentId { get; set; }
     public string UserId { get; set; } = string.Empty; // Will be set by Controller
 }
